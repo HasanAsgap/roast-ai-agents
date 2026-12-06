@@ -40,6 +40,17 @@ if (entry.includes("\n") || entry.includes("\r")) {
 if (entry !== entry.trim()) {
   throw new Error("entry must not start or end with whitespace");
 }
+// A control character would be invisible in the line yet count toward
+// the cap and could break the judge's read of it, so the entry must be
+// plain printable text: no C0 controls and no DEL.
+for (let i = 0; i < entry.length; i++) {
+  const code = entry.charCodeAt(i);
+  if (code < 0x20 || code === 0x7f) {
+    throw new Error(
+      `entry must not contain control characters (found U+${code.toString(16).padStart(4, "0")} at position ${i})`,
+    );
+  }
+}
 
 mkdirSync(outputDir, { recursive: true });
 writeFileSync(join(outputDir, "entry.txt"), entry, "utf8");
